@@ -1,0 +1,9 @@
+numpy
+scipy
+pandas
+PyWavelets
+torch
+pyzmq
+streamlit
+plotly
+scikit-learn
