@@ -12,17 +12,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Force clean dark theme styling matching your paper screenshot
-st.markdown(
-    """
-    <style>
-        .stApp { background-color: #0e1117; color: #fafafa; }
-        section[data-testid="stSidebar"] { background-color: #161a23; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
 # ---------- SIDEBAR ----------
 st.sidebar.markdown("## 🎛️ IoT Node Fault Simulator")
 st.sidebar.caption("Select a condition below to test live PINN fault detection:")
@@ -179,13 +168,12 @@ with c1:
         go.Scatter(x=t_ms, y=cfg["wave"], mode="lines", line=dict(color="#2ecc71", width=1.6))
     )
     fig_wave.update_layout(
-        template="plotly_dark",
         xaxis_title="Time (ms)",
         yaxis_title="Current (mA)",
         height=290,
         margin=dict(l=20, r=20, t=20, b=20),
-        paper_bgcolor="#0e1117",
-        plot_bgcolor="#0e1117",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
     )
     st.plotly_chart(fig_wave, use_container_width=True)
 
@@ -199,43 +187,44 @@ with c2:
         color_discrete_sequence=["#5c6bc0", "#ef5350", "#ffa726"],
     )
     fig_bar.update_layout(
-        template="plotly_dark",
         showlegend=False,
         height=290,
         margin=dict(l=20, r=20, t=20, b=20),
-        paper_bgcolor="#0e1117",
-        plot_bgcolor="#0e1117",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
     )
     st.plotly_chart(fig_bar, use_container_width=True)
 
 with c3:
     st.subheader("3. Virtual IoT Node Thermal Heatmap")
+    # 4x4 thermal map matching the original screenshot (cooler edges, warmer core)
     heat = np.array(
         [
-            [25, 32, 32, 25],
-            [32, 46, 46, 32],
-            [32, 46, 46, 32],
-            [25, 32, 32, 25],
+            [26, 31, 31, 26],
+            [31, 35, 35, 31],
+            [31, 35, 35, 31],
+            [26, 31, 31, 26],
         ],
         dtype=float,
     )
     if not cfg["healthy"]:
-        heat[1:3, 1:3] += 18.0
+        heat[1:3, 1:3] += 4.5
     fig_heat = go.Figure(
         data=go.Heatmap(
             z=heat,
             x=["Edge L", "MCU Core", "RF / LDO", "Edge R"],
             y=["Bottom", "Core S", "Core N", "Top"],
             colorscale="Turbo",
+            zmin=20,
+            zmax=85,
             colorbar=dict(title="Temp (°C)"),
         )
     )
     fig_heat.update_layout(
-        template="plotly_dark",
         height=290,
         margin=dict(l=20, r=20, t=20, b=20),
-        paper_bgcolor="#0e1117",
-        plot_bgcolor="#0e1117",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
     )
     st.plotly_chart(fig_heat, use_container_width=True)
 
@@ -245,19 +234,22 @@ b1, b2 = st.columns([1.45, 1])
 with b1:
     st.subheader("4. Junction Temperature Prediction T(t)")
     t_curve = np.linspace(0, 50, 100)
-    temp_curve = np.linspace(1.0, cfg["peak_temp"], 100) if not cfg["healthy"] else np.linspace(1.0, cfg["temp"], 100)
+    temp_curve = (
+        np.linspace(1.0, cfg["peak_temp"], 100)
+        if not cfg["healthy"]
+        else np.linspace(1.0, cfg["temp"], 100)
+    )
     fig_temp = go.Figure()
     fig_temp.add_trace(
         go.Scatter(x=t_curve, y=temp_curve, mode="lines", line=dict(color="#ef5350", width=2.5))
     )
     fig_temp.update_layout(
-        template="plotly_dark",
         xaxis_title="Time (ms)",
         yaxis_title="Temperature (°C)",
         height=250,
         margin=dict(l=20, r=20, t=20, b=20),
-        paper_bgcolor="#0e1117",
-        plot_bgcolor="#0e1117",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
     )
     st.plotly_chart(fig_temp, use_container_width=True)
 
