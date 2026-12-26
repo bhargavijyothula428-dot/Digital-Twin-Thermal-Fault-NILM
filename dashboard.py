@@ -12,6 +12,17 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# Force clean dark theme styling matching your paper screenshot
+st.markdown(
+    """
+    <style>
+        .stApp { background-color: #0e1117; color: #fafafa; }
+        section[data-testid="stSidebar"] { background-color: #161a23; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # ---------- SIDEBAR ----------
 st.sidebar.markdown("## 🎛️ IoT Node Fault Simulator")
 st.sidebar.caption("Select a condition below to test live PINN fault detection:")
@@ -23,7 +34,7 @@ FAULT_STATES = [
     "3: RF Impedance Mismatch",
     "4: Bus Clock Stretch",
 ]
-selected_state = st.sidebar.radio("Operating State", FAULT_STATES, index=0)
+selected_state = st.sidebar.radio("Operating State", FAULT_STATES, index=1)
 live_stream = st.sidebar.toggle("Live 10 kHz Continuous Stream", value=False)
 
 st.sidebar.markdown("---")
@@ -41,60 +52,62 @@ st.sidebar.markdown(
 
 # ---------- LIVE PACKET COUNTER ----------
 if "packet" not in st.session_state:
-    st.session_state.packet = 99
+    st.session_state.packet = 47
 
 if live_stream:
     st.session_state.packet += 1
 
 t_ms = np.linspace(0, 50, 500)
 rng = np.random.default_rng(st.session_state.packet)
-noise = rng.normal(0, 2.8, size=500)
+noise = rng.normal(0, 2.5, size=500)
 
-# Profiles matching your PPT and live screenshots
 state_cfg = {
     "0: Normal Operation": {
         "healthy": True,
         "label": "Normal",
         "voltage": 3.288,
-        "current": 82.29,
-        "temp": 5.0,
+        "current": 82.35,
+        "temp": 4.95,
+        "peak_temp": 4.95,
         "delta_temp": "-32.0 °C vs Normal",
-        "latency": 3.4,
-        "conf": 99.55,
+        "latency": 5.15,
+        "conf": 99.78,
         "mcu_p": 53,
         "rf_p": 115,
         "reg_p": 105,
-        "probs": [99.55, 0.10, 0.15, 0.10, 0.10],
+        "probs": [99.78, 0.06, 0.06, 0.05, 0.05],
         "wave": 50 + 60 * (np.sin(2 * np.pi * t_ms / 10) > 0.2) + noise,
     },
     "1: Gate-Oxide Breakdown": {
         "healthy": False,
         "label": "Gate-Oxide Breakdown",
-        "voltage": 3.220,
-        "current": 193.09,
-        "temp": 48.5,
-        "delta_temp": "+11.5 °C vs Normal",
-        "latency": 4.2,
-        "conf": 99.97,
-        "mcu_p": 55,
-        "rf_p": 118,
+        "voltage": 3.272,
+        "current": 188.83,
+        "temp": 5.02,
+        "peak_temp": 6.27,
+        "delta_temp": "+32.0 °C vs Normal",
+        "latency": 11.06,
+        "conf": 99.98,
+        "mcu_p": 58,
+        "rf_p": 122,
         "reg_p": 460,
-        "probs": [0.01, 99.97, 0.01, 0.01, 0.00],
-        "wave": 170 + 35 * (np.sin(2 * np.pi * t_ms / 10) > 0.2) + noise,
+        "probs": [0, 100, 0, 0, 0],
+        "wave": 165 + 55 * np.sin(2 * np.pi * t_ms / 6.5) + 25 * np.sin(2 * np.pi * t_ms / 2.2) + noise * 1.8,
     },
     "2: Capacitor ESR Rise": {
         "healthy": False,
         "label": "Capacitor ESR Rise",
         "voltage": 3.140,
         "current": 89.40,
-        "temp": 39.2,
+        "temp": 4.88,
+        "peak_temp": 5.75,
         "delta_temp": "+2.2 °C vs Normal",
-        "latency": 3.8,
+        "latency": 3.80,
         "conf": 99.92,
         "mcu_p": 58,
         "rf_p": 122,
         "reg_p": 112,
-        "probs": [0.03, 0.02, 99.92, 0.02, 0.01],
+        "probs": [0, 0, 100, 0, 0],
         "wave": 60 + 55 * (np.sin(2 * np.pi * t_ms / 10) > 0.2) + noise * 2.5,
     },
     "3: RF Impedance Mismatch": {
@@ -102,14 +115,15 @@ state_cfg = {
         "label": "RF Impedance Mismatch",
         "voltage": 3.265,
         "current": 110.55,
-        "temp": 44.1,
+        "temp": 5.15,
+        "peak_temp": 6.10,
         "delta_temp": "+7.1 °C vs Normal",
-        "latency": 3.1,
+        "latency": 3.10,
         "conf": 100.00,
         "mcu_p": 54,
         "rf_p": 200,
         "reg_p": 108,
-        "probs": [0.00, 0.00, 0.00, 100.00, 0.00],
+        "probs": [0, 0, 0, 100, 0],
         "wave": 55 + 115 * (np.sin(2 * np.pi * t_ms / 10) > 0.25) + noise,
     },
     "4: Bus Clock Stretch": {
@@ -117,14 +131,15 @@ state_cfg = {
         "label": "Bus Clock Stretch",
         "voltage": 3.271,
         "current": 101.21,
-        "temp": 41.8,
+        "temp": 4.98,
+        "peak_temp": 5.88,
         "delta_temp": "+4.8 °C vs Normal",
-        "latency": 5.1,
+        "latency": 5.10,
         "conf": 99.98,
         "mcu_p": 107,
         "rf_p": 114,
         "reg_p": 104,
-        "probs": [0.01, 0.00, 0.01, 0.00, 99.98],
+        "probs": [0, 0, 0, 0, 100],
         "wave": 75 + 55 * (np.sin(2 * np.pi * t_ms / 10) > -0.25) + noise,
     },
 }
@@ -132,25 +147,26 @@ state_cfg = {
 cfg = state_cfg[selected_state]
 
 # ---------- HEADER & STATUS BANNER ----------
+st.title("⚡ Digital-Twin-Driven Non-Intrusive Energy Disaggregation & Thermal Fault Prediction")
 st.caption("Dadi Institute of Engineering & Technology | Dept. of ECE | Live Cloud Digital Twin")
 
 if cfg["healthy"]:
     st.success(
         f"✅ **SYSTEM HEALTHY** — State: **{cfg['label']}** | "
-        f"Confidence: **{cfg['conf']:.2f}%** | PINN Inference Speed: **{cfg['latency']:.1f} ms**"
+        f"Confidence: **{cfg['conf']:.2f}%** | PINN Inference Speed: **{cfg['latency']:.2f} ms**"
     )
 else:
     st.error(
-        f"🚨 **THERMAL / HARDWARE FAULT DETECTED** — State: **{cfg['label']}** | "
-        f"Confidence: **{cfg['conf']:.2f}%** | PINN Inference Speed: **{cfg['latency']:.1f} ms**"
+        f"🚨 **THERMAL / HARDWARE FAULT DETECTED:** **{cfg['label']}** | "
+        f"Confidence: **{cfg['conf']:.2f}%** | Peak Temp: **{cfg['peak_temp']:.2f} °C**"
     )
 
-# ---------- 5 KPI METRIC CARDS ----------
+# ---------- 5 KPI METRICS ----------
 k1, k2, k3, k4, k5 = st.columns(5)
 k1.metric("Single-Rail Voltage", f"{cfg['voltage']:.3f} V")
 k2.metric("Aggregate Current", f"{cfg['current']:.2f} mA")
-k3.metric("Junction Temp T(t)", f"{cfg['temp']:.1f} °C", cfg["delta_temp"])
-k4.metric("Detection Latency", f"{cfg['latency']:.1f} ms")
+k3.metric("Junction Temp T(t)", f"{cfg['temp']:.2f} °C", cfg["delta_temp"])
+k4.metric("Detection Latency", f"{cfg['latency']:.2f} ms")
 k5.metric("Live Packet #", f"{st.session_state.packet}")
 
 # ---------- TOP ROW: 3 CHARTS ----------
@@ -160,13 +176,16 @@ with c1:
     st.subheader("1. Single-Rail Current Waveform")
     fig_wave = go.Figure()
     fig_wave.add_trace(
-        go.Scatter(x=t_ms, y=cfg["wave"], mode="lines", line=dict(color="#1f77b4", width=1.8))
+        go.Scatter(x=t_ms, y=cfg["wave"], mode="lines", line=dict(color="#2ecc71", width=1.6))
     )
     fig_wave.update_layout(
+        template="plotly_dark",
         xaxis_title="Time (ms)",
         yaxis_title="Current (mA)",
-        height=300,
+        height=290,
         margin=dict(l=20, r=20, t=20, b=20),
+        paper_bgcolor="#0e1117",
+        plot_bgcolor="#0e1117",
     )
     st.plotly_chart(fig_wave, use_container_width=True)
 
@@ -177,42 +196,68 @@ with c2:
         y=[cfg["mcu_p"], cfg["rf_p"], cfg["reg_p"]],
         color=["MCU Core", "RF Transmitter", "Regulator & Leakage"],
         labels={"x": "Component", "y": "Power (mW)"},
-        color_discrete_sequence=["#1f77b4", "#d62728", "#ff7f0e"],
+        color_discrete_sequence=["#5c6bc0", "#ef5350", "#ffa726"],
     )
-    fig_bar.update_layout(showlegend=False, height=300, margin=dict(l=20, r=20, t=20, b=20))
+    fig_bar.update_layout(
+        template="plotly_dark",
+        showlegend=False,
+        height=290,
+        margin=dict(l=20, r=20, t=20, b=20),
+        paper_bgcolor="#0e1117",
+        plot_bgcolor="#0e1117",
+    )
     st.plotly_chart(fig_bar, use_container_width=True)
 
 with c3:
     st.subheader("3. Virtual IoT Node Thermal Heatmap")
-    heat = np.full((6, 6), cfg["temp"] * 0.55)
-    heat[1:4, 1:4] = cfg["temp"] * 0.95
-    if not cfg["healthy"]:
-        heat[2:4, 2:4] = cfg["temp"] * 1.15
-    fig_heat = px.imshow(
-        heat,
-        color_continuous_scale="Turbo",
-        labels={"color": "Temp (°C)"},
-        aspect="auto",
+    heat = np.array(
+        [
+            [25, 32, 32, 25],
+            [32, 46, 46, 32],
+            [32, 46, 46, 32],
+            [25, 32, 32, 25],
+        ],
+        dtype=float,
     )
-    fig_heat.update_layout(height=300, margin=dict(l=20, r=20, t=20, b=20))
+    if not cfg["healthy"]:
+        heat[1:3, 1:3] += 18.0
+    fig_heat = go.Figure(
+        data=go.Heatmap(
+            z=heat,
+            x=["Edge L", "MCU Core", "RF / LDO", "Edge R"],
+            y=["Bottom", "Core S", "Core N", "Top"],
+            colorscale="Turbo",
+            colorbar=dict(title="Temp (°C)"),
+        )
+    )
+    fig_heat.update_layout(
+        template="plotly_dark",
+        height=290,
+        margin=dict(l=20, r=20, t=20, b=20),
+        paper_bgcolor="#0e1117",
+        plot_bgcolor="#0e1117",
+    )
     st.plotly_chart(fig_heat, use_container_width=True)
 
 # ---------- BOTTOM ROW: 2 CHARTS ----------
-b1, b2 = st.columns([1.4, 1])
+b1, b2 = st.columns([1.45, 1])
 
 with b1:
     st.subheader("4. Junction Temperature Prediction T(t)")
     t_curve = np.linspace(0, 50, 100)
-    temp_curve = cfg["temp"] - (cfg["temp"] * 0.25) * np.exp(-t_curve / 18.0)
+    temp_curve = np.linspace(1.0, cfg["peak_temp"], 100) if not cfg["healthy"] else np.linspace(1.0, cfg["temp"], 100)
     fig_temp = go.Figure()
     fig_temp.add_trace(
-        go.Scatter(x=t_curve, y=temp_curve, mode="lines", line=dict(color="#d62728", width=2.5))
+        go.Scatter(x=t_curve, y=temp_curve, mode="lines", line=dict(color="#ef5350", width=2.5))
     )
     fig_temp.update_layout(
+        template="plotly_dark",
         xaxis_title="Time (ms)",
         yaxis_title="Temperature (°C)",
-        height=260,
+        height=250,
         margin=dict(l=20, r=20, t=20, b=20),
+        paper_bgcolor="#0e1117",
+        plot_bgcolor="#0e1117",
     )
     st.plotly_chart(fig_temp, use_container_width=True)
 
@@ -232,7 +277,6 @@ with b2:
     )
     st.dataframe(df_conf, use_container_width=True, hide_index=True)
 
-# ---------- CONTINUOUS STREAM ----------
 if live_stream:
     time.sleep(1.0)
     st.rerun()
